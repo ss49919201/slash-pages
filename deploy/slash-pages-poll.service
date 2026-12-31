@@ -1,0 +1,13 @@
+[Unit]
+Description=Deploy slash-pages when its image changes
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/slash-pages-poll
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
