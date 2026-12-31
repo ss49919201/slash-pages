@@ -1,25 +1,22 @@
-package main
+// Package database opens the MySQL connection pool shared by the features.
+package database
 
 import (
 	"context"
 	"database/sql"
-	"errors"
 	"fmt"
 	"time"
 
 	"github.com/go-sql-driver/mysql"
 )
 
-const dbPingTimeout = 5 * time.Second
+const pingTimeout = 5 * time.Second
 
-// openDB opens a connection pool and verifies that MySQL is reachable.
-func openDB(ctx context.Context, dsn string) (*sql.DB, error) {
-	if dsn == "" {
-		return nil, errors.New("MYSQL_DSN is not set")
-	}
+// Open opens a connection pool and verifies that MySQL is reachable.
+func Open(ctx context.Context, dsn string) (*sql.DB, error) {
 	cfg, err := mysql.ParseDSN(dsn)
 	if err != nil {
-		return nil, fmt.Errorf("parse MYSQL_DSN: %w", err)
+		return nil, fmt.Errorf("parse MySQL DSN: %w", err)
 	}
 	connector, err := mysql.NewConnector(cfg)
 	if err != nil {
@@ -32,7 +29,7 @@ func openDB(ctx context.Context, dsn string) (*sql.DB, error) {
 	db.SetMaxOpenConns(10)
 	db.SetMaxIdleConns(10)
 
-	ctx, cancel := context.WithTimeout(ctx, dbPingTimeout)
+	ctx, cancel := context.WithTimeout(ctx, pingTimeout)
 	defer cancel()
 	if err := db.PingContext(ctx); err != nil {
 		db.Close()

@@ -1,26 +1,26 @@
-package main
+package database
 
 import (
 	"os"
 	"testing"
 )
 
-func TestOpenDBRejectsBadDSN(t *testing.T) {
-	for _, dsn := range []string{"", "not-a-dsn", "user:pass@tcp(127.0.0.1:1)/slash_pages"} {
-		if db, err := openDB(t.Context(), dsn); err == nil {
+func TestOpenRejectsBadDSN(t *testing.T) {
+	for _, dsn := range []string{"not-a-dsn", "user:pass@tcp(127.0.0.1:1)/slash_pages"} {
+		if db, err := Open(t.Context(), dsn); err == nil {
 			db.Close()
-			t.Errorf("openDB(%q) succeeded, want an error", dsn)
+			t.Errorf("Open(%q) succeeded, want an error", dsn)
 		}
 	}
 }
 
 // Set TEST_MYSQL_DSN to run this against a real server.
-func TestOpenDBConnects(t *testing.T) {
+func TestOpenConnects(t *testing.T) {
 	dsn := os.Getenv("TEST_MYSQL_DSN")
 	if dsn == "" {
 		t.Skip("TEST_MYSQL_DSN is not set")
 	}
-	db, err := openDB(t.Context(), dsn)
+	db, err := Open(t.Context(), dsn)
 	if err != nil {
 		t.Fatal(err)
 	}

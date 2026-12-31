@@ -1,4 +1,5 @@
-package main
+// Package server maps URLs to features and runs the HTTP server.
+package server
 
 import (
 	"context"
@@ -6,41 +7,16 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"os"
-	"os/signal"
-	"syscall"
 	"time"
 )
 
-const (
-	defaultAddr     = "127.0.0.1:8080"
-	shutdownTimeout = 10 * time.Second
-)
+const shutdownTimeout = 10 * time.Second
 
-func main() {
-	if err := run(); err != nil {
-		log.Fatal(err)
-	}
-}
-
-func run() error {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-
-	db, err := openDB(ctx, os.Getenv("MYSQL_DSN"))
-	if err != nil {
-		return err
-	}
-	defer db.Close()
-	log.Print("connected to MySQL")
-
-	addr := os.Getenv("ADDR")
-	if addr == "" {
-		addr = defaultAddr
-	}
+// Run serves handler on addr until ctx is canceled, then shuts down gracefully.
+func Run(ctx context.Context, addr string, handler http.Handler) error {
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           newHandler(),
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
