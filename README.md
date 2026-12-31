@@ -27,6 +27,10 @@ go test ./...
 
 `TEST_MYSQL_DSN` を設定すると、実際の MySQL への接続もテストします。
 
+## デプロイ
+
+`main` へマージすると image が GHCR に push され、VPS が 5 分ごとに確認して入れ替えます。手順は [deploy/README.md](deploy/README.md) を参照してください。
+
 ## ディレクトリ構成
 
 ```
@@ -37,6 +41,7 @@ internal/
   server/           URL と機能の対応(routes.go)、HTTP サーバーの起動と停止
   view/             全ページ共通のレイアウトと描画処理
   home/             機能: ルートページ
+deploy/             VPS 側のデプロイ処理と手順
 ```
 
 - 機能ごとに `internal/` の下へパッケージを 1 つ作り、ハンドラー、テンプレート、その機能だけが使う DB 処理をまとめます。
